@@ -57,22 +57,14 @@ hashi
 3
 ```
 
-## Implementation
+## Execution and errors
 
-- `main.cpp` opens the file and feeds each line to the command dispatcher.
-- `Lexer.h` contains the command parser and two `std::map` symbol tables: one for strings and one for integers.
-- A `std::stringstream` extracts whitespace-separated tokens; the first token selects the command to execute.
+Each nonblank line contains one command. Arithmetic uses signed 32-bit integers. Division truncates toward zero. The interpreter checks both variable names before computing a result.
 
-Despite its filename, `Lexer.h` combines tokenization, parsing, and execution in one class.
+Errors include the filename and line number on standard error. An invalid line produces no result, and later lines still run. The process exits with a nonzero status if a line fails, the filename is missing, or the file cannot be read.
 
-## Current limitations
+## Implementation and limitations
 
-- The parser expects a fixed word order and does not support quoted strings or nested expressions.
-- Integer division truncates the result; division by zero prints an error and currently returns `0`.
-- Some invalid variable references can silently evaluate to `0`, because arithmetic methods use `std::map::operator[]`.
-- The program expects a command-line filename and does not yet validate that `argc >= 2`.
-- There are no automated tests yet.
+`main.cpp` reads the program one line at a time. `Lexer.h` parses commands with a string stream and stores integers and strings in separate maps. The first declaration of a name in each map wins. If both maps contain the same name, `print` displays the integer.
 
-## Possible next steps
-
-Introduce a distinct tokenizer/parser, validate tokens and variable names, add unit tests, and return structured errors instead of printing or silently inserting missing variables.
+String values use single spaces between words. The language supports neither quoted strings nor nested expressions.

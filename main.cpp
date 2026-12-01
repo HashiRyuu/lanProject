@@ -9,6 +9,11 @@ int main(int argc, char *argv[])
 {
     read code;
 
+    if (argc < 2) {
+        cerr << "Usage: hashi <program file>\n";
+        return 1;
+    }
+
     string name = argv[1];
     ifstream file(name);
     if (!file) {
@@ -17,11 +22,22 @@ int main(int argc, char *argv[])
     }
 
     string line;
+    size_t lineNumber = 0;
+    bool hadError = false;
     while (getline(file, line)) {
-        code.decide(line);
+        ++lineNumber;
+        try {
+            code.decide(line);
+        } catch (const runtime_error& error) {
+            cerr << name << ":" << lineNumber << ": " << error.what() << "\n";
+            hadError = true;
+        }
     }
 
-    file.close();
+    if (file.bad()) {
+        cerr << "Could not finish reading " << name << "\n";
+        return 1;
+    }
 
-    return 0;
+    return hadError ? 1 : 0;
 }
